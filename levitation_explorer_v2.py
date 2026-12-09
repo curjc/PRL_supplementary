@@ -45,34 +45,35 @@ g = 9.8
 default_i = 4
 
 # --- Sphere: lead shell with plastic core ------------------------------------
-rad_1 = 0.00047        # outer radius (m)
-rad_2 = 0.00045             # core radius (m)
+rad_1 = 0.001004           # outer radius (m)
+rad_2 = 0.001             # core radius (m)
 density = 11300           # lead (kg/m^3)
 plastic_density = 1340
 hedensity = 0             # density of the surrounding medium (He) -> buoyancy
 
-
+# Magnetic energy prefactor: U_mag = K_MAG * V * B^2 / mu0
 K_MAG = 1 / 4
 
 # --- Coils -------------------------------------------------------------------
 coil_defs = [
-    {"a": 0.0065, "current": 1.0 * default_i, "kwargs": {"z0": 0.0, "n": 360}},                # Coil 1
-    {"a": 0.0176, "current": -1.0 * default_i, "kwargs": {"z0": 0.0, "n": 360}},               # Coil 2
-    {"a": 0.006,  "current": 0.0, "kwargs": {"z0": 0.005, "sidex": True, "n": 500}},           # Lateral X
+    {"a": 0.01, "current": 0.9 * default_i, "kwargs": {"z0": 0.0, "n": 360}},                # Coil 1
+    {"a": 0.03, "current": -1.0 * default_i, "kwargs": {"z0": 0.0, "n": 360}},               # Coil 2
+    {"a": 0.013,  "current": 0.17, "kwargs": {"x0": 0.025, "z0": 0.015, "sidex": True, "n": 708}},   # Lateral X
+    {"a": 0.013,  "current": 0.17, "kwargs": {"x0": -0.025, "z0": 0.015, "sidex": True, "n": 708}},  # Lateral X2
     {"a": 0.006,  "current": 0.0, "kwargs": {"z0": 0.005, "sidey": True, "n": 500}},           # Lateral Y
 ]
-COIL_NAMES = ["Coil 1", "Coil 2", "Lateral X", "Lateral Y"]
+COIL_NAMES = ["Coil 1", "Coil 2", "Lateral X", "Lateral X2", "Lateral Y"]
 
 # --- Computation regions -----------------------------------------------------
-AXIS_Z = (-0.03, 0.03, 2000)
-GRID = {
+AXIS_Z = (-0.03, 0.03, 2000)          # z axis (x = y = 0), as in the original script
+GRID = {                              # 3D box used for maps, surfaces and equilibrium search (min, max, n)
     "x": (-0.010, 0.010, 51),
     "y": (-0.010, 0.010, 51),
-    "z": "auto",
+    "z": "auto",                      # "auto" = z_eq ± GRID_Z_HALF with GRID_Z_N points, or (min, max, n)
 }
-GRID_Z_HALF, GRID_Z_N = 0.004, 81
-HORIZ = (-0.015, 0.015, 1501)
-FD_STEP = 2e-5
+GRID_Z_HALF, GRID_Z_N = 0.004, 81     # the well is usually much stiffer in z: finer resolution
+HORIZ = (-0.015, 0.015, 1501)         # horizontal profiles at z_eq: coordinate range (m) and points
+FD_STEP = 2e-5                        # finite-difference step for the Hessian (m)
 
 # --- Interactive explorer ----------------------------------------------------
 SLIDER_MAX = None                     # None = automatic; or a list per coil, e.g. [6, 6, 1, 1] (A)
@@ -684,7 +685,7 @@ class Explorer:
 if __name__ == "__main__":
     model = Trap()
     print_report(model, model.I0)
-    explorer = Explorer(model)
+    explorer = Explorer(model)                # keep the reference alive for the sliders
     if SAVE_FIGS:
         explorer.fig.savefig("levitation_explorer_v2.png", dpi=150)
     plt.show()
